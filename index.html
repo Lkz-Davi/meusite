@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Açaiteria | Pedido Online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --roxo:#5e2b97;
+  --verde:#2ecc71;
+  --bg:#f4f4f4;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins}
+
+body{background:var(--bg);color:#333}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#5e2b97,#2ecc71);
+  color:#fff;
+  padding:70px 20px 50px;
+  text-align:center;
+  border-bottom-left-radius:25px;
+  border-bottom-right-radius:25px;
+  box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+header h1{font-size:2.8rem}
+header p{margin-top:8px;font-size:1.1rem;opacity:.9}
+
+/* SEÇÃO PEDIDO */
+section{
+  max-width:1100px;
+  margin:auto;
+  padding:40px 20px;
+}
+
+h2{
+  text-align:center;
+  color:var(--roxo);
+  margin-bottom:25px;
+}
+
+/* CARD PEDIDO */
+.card{
+  background:#fff;
+  border-radius:20px;
+  padding:25px 30px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+  max-width:650px;
+  margin:auto;
+  transition:transform .3s,box-shadow .3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 15px 35px rgba(0,0,0,.15);
+}
+
+/* LABELS */
+label{
+  font-weight:600;
+  margin-top:15px;
+  display:block;
+  margin-bottom:6px;
+}
+
+/* SELECT ESTILIZADO */
+select{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  transition:border .3s;
+}
+
+select:focus{
+  border-color:var(--roxo);
+  outline:none;
+}
+
+/* BOTÕES FUNCIONAIS */
+.checks{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:8px;
+}
+
+.checks button{
+  flex:1 0 30%;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid #ccc;
+  background:#f0f0f0;
+  cursor:pointer;
+  transition: all .3s;
+}
+
+.checks button.selected{
+  background:var(--verde);
+  color:#fff;
+  border-color:var(--verde);
+}
+
+/* TOTAL */
+.total{
+  font-size:1.4rem;
+  font-weight:700;
+  text-align:center;
+  margin:20px 0;
+  color:var(--verde);
+}
+
+/* BOTÕES */
+button.add-btn{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:30px;
+  background:var(--verde);
+  color:#fff;
+  font-size:1rem;
+  cursor:pointer;
+  margin-top:12px;
+  transition:all .3s;
+}
+
+button.add-btn:hover{background:#27ae60}
+
+/* BOTÃO REMOVER */
+.item-carrinho{
+  background:#fff;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+  transition:all .3s;
+}
+
+.item-carrinho:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 25px rgba(0,0,0,.12);
+}
+
+.remove-btn{
+  background:#e74c3c;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:10px 12px;
+  cursor:pointer;
+  font-size:.95rem;
+  width:100%;
+  margin-top:10px;
+}
+
+.remove-btn:hover{
+  background:#c0392b;
+}
+
+/* CARRINHO */
+#carrinho{
+  margin-top:30px;
+  font-size:.95rem;
+}
+
+/* ENDEREÇO */
+#endereco input{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  margin-top:8px;
+  margin-bottom:8px;
+  transition:border .3s;
+}
+
+#endereco input:focus{
+  border-color:var(--roxo);
+  outline:none;
+}
+
+/* RESPONSIVO */
+@media(max-width:768px){
+  .card{padding:20px}
+  .checks button{flex:1 0 45%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🍧 Açaiteria</h1>
+  <p>Pedido online • Experiência Premium</p>
+</header>
+
+<section>
+<h2>🛒 Monte seu Açaí</h2>
+
+<div class="card">
+
+<label>Tipo de Açaí</label>
+<select id="tipo">
+  <option value="Açai Tradicional">Açai Tradicional</option>
+  <option value="Açai Tradicional com Creme">Açai Tradicional com Creme</option>
+  <option value="Açai Gourmet">Açai Gourmet</option>
+  <option value="Açai Proteico">Açai Proteico</option>
+</select>
+
+<label>Tamanho</label>
+<select id="tamanho" onchange="calcularPreco()">
+  <option value="10" data-limite="4">300ml - R$10 - 4 Itens</option>
+  <option value="12.50" data-limite="5">400ml - R$12.50 - 5 Itens</option>
+  <option value="15" data-limite="6">500ml - R$15 - 6 Itens</option>
+  <option value="20" data-limite="7">700ml - R$20 - 7 Itens</option>
+</select>
+
+<label>Acompanhamentos (GRÁTIS)</label>
+<div class="checks" id="acompanhamentos">
+  <button onclick="toggleItem(this)">Banana</button>
+  <button onclick="toggleItem(this)">Morango</button>
+  <button onclick="toggleItem(this)">Granola</button>
+  <button onclick="toggleItem(this)">Leite em pó</button>
+  <button onclick="toggleItem(this)">Aveia</button>
+  <button onclick="toggleItem(this)">Castanha</button>
+</div>
+
+<label>Caldas (GRÁTIS)</label>
+<div class="checks" id="caldas">
+  <button onclick="toggleItem(this)">Chocolate</button>
+  <button onclick="toggleItem(this)">Morango</button>
+  <button onclick="toggleItem(this)">Leite condensado</button>
+  <button onclick="toggleItem(this)">Caramelo</button>
+</div>
+
+<label>Adicionais (+ R$1 cada)</label>
+<div class="checks" id="adicionais">
+  <button onclick="toggleItem(this,true)">Chocolate</button>
+  <button onclick="toggleItem(this,true)">Nutella</button>
+  <button onclick="toggleItem(this,true)">Ovomaltine</button>
+  <button onclick="toggleItem(this,true)">Paçoca</button>
+</div>
+
+<label>Forma de pagamento</label>
+<div class="checks" id="pagamento">
+  <button onclick="selecionarPagamento(this)">Dinheiro</button>
+  <button onclick="selecionarPagamento(this)">Pix</button>
+  <button onclick="selecionarPagamento(this)">Cartão</button>
+</div>
+
+<label>📍 Endereço para entrega</label>
+<div id="endereco">
+  <input type="text" id="rua" placeholder="Rua">
+  <input type="text" id="numero" placeholder="Número">
+  <input type="text" id="bairro" placeholder="Bairro">
+  <input type="text" id="referencia" placeholder="Referência">
+</div>
+
+<div class="total">
+Total do pedido: R$ <span id="preco">0</span>
+</div>
+
+<button class="add-btn" onclick="adicionarPedido()">Adicionar ao Carrinho</button>
+
+<div id="carrinho"></div>
+
+<button class="add-btn" onclick="finalizarPedido()">Finalizar Pedido no WhatsApp</button>
+
+</div>
+</section>
+
+<footer>
+© 2026 Açaiteria • Pedido Online
+</footer>
+
+<script>
+let carrinho = [];
+let totalGeral = 0;
+let pagamentoSelecionado = "";
+
+// Toggle funcional para acompanhamentos, caldas e adicionais
+function toggleItem(btn, isAdicional=false){
+  btn.classList.toggle("selected");
+  validarLimite();
+}
+
+// Selecionar forma de pagamento (apenas 1)
+function selecionarPagamento(btn){
+  document.querySelectorAll("#pagamento button").forEach(b=>b.classList.remove("selected"));
+  btn.classList.add("selected");
+  pagamentoSelecionado = btn.textContent;
+}
+
+// Limite de itens (acompanhamentos + adicionais)
+function validarLimite(){
+  const tamanhoSelect = document.getElementById("tamanho");
+  const limite = parseInt(tamanhoSelect.selectedOptions[0].dataset.limite);
+
+  const acompanhamentosChecked = document.querySelectorAll("#acompanhamentos button.selected").length;
+  const adicionaisChecked = document.querySelectorAll("#adicionais button.selected").length;
+  const totalSelecionados = acompanhamentosChecked + adicionaisChecked;
+
+  if(totalSelecionados > limite){
+    alert(`Você só pode escolher até ${limite} itens (acompanhamentos + adicionais) para este tamanho.`);
+    event.target.classList.remove("selected");
+  }
+
+  calcularPreco();
+}
+
+// Calcular preço
+function calcularPreco(){
+  let precoBase = parseFloat(document.getElementById("tamanho").value);
+  let adicionais = document.querySelectorAll("#adicionais button.selected").length;
+  let total = precoBase + adicionais;
+  document.getElementById("preco").innerText = total.toFixed(2);
+  return total;
+}
+
+// Adicionar ao carrinho
+function adicionarPedido(){
+  if(!pagamentoSelecionado){
+    alert("Escolha uma forma de pagamento antes de adicionar ao carrinho!");
+    return;
+  }
+
+  const tipo = document.getElementById("tipo").value;
+  const tamanho = document.getElementById("tamanho").selectedOptions[0].text;
+
+  const acompanhamentos = Array.from(document.querySelectorAll("#acompanhamentos button.selected")).map(b=>b.textContent);
+  const caldas = Array.from(document.querySelectorAll("#caldas button.selected")).map(b=>b.textContent);
+  const adicionais = Array.from(document.querySelectorAll("#adicionais button.selected")).map(b=>b.textContent);
+
+  const preco = calcularPreco();
+  totalGeral += preco;
+
+  carrinho.push({ tipo, tamanho, acompanhamentos, caldas, adicionais, preco, pagamento: pagamentoSelecionado });
+  atualizarCarrinho();
+
+  // Reset
+  document.querySelectorAll("#acompanhamentos button,#caldas button,#adicionais button").forEach(b=>b.classList.remove("selected"));
+  document.querySelectorAll("#pagamento button").forEach(b=>b.classList.remove("selected"));
+  pagamentoSelecionado = "";
+  calcularPreco();
+}
+
+// Atualizar carrinho
+function atualizarCarrinho(){
+  const div = document.getElementById("carrinho");
+  div.innerHTML = "<h3 style='text-align:center;margin-bottom:15px;color:var(--roxo)'>Carrinho</h3>";
+
+  carrinho.forEach((p,i)=>{
+    div.innerHTML += `
+      <div class="item-carrinho">
+        <strong>Pedido ${i+1}</strong><br>
+        Tipo: ${p.tipo}<br>
+        ${p.tamanho}<br>
+        Acompanhamentos: ${p.acompanhamentos.join(", ") || "Nenhum"}<br>
+        Caldas: ${p.caldas.join(", ") || "Nenhuma"}<br>
+        Adicionais: ${p.adicionais.join(", ") || "Nenhum"}<br>
+        Pagamento: ${p.pagamento}<br>
+        💰 R$ ${p.preco.toFixed(2)}
+        <button class="remove-btn" onclick="removerPedido(${i})">Remover</button>
+      </div>
+    `;
+  });
+
+  if(carrinho.length>0){
+    div.innerHTML += `<div class="total" style="margin-top:10px">Total Geral: R$ ${totalGeral.toFixed(2)}</div>`;
+  }
+}
+
+// Remover do carrinho
+function removerPedido(index){
+  totalGeral -= carrinho[index].preco;
+  carrinho.splice(index,1);
+  atualizarCarrinho();
+}
+
+// Finalizar pedido
+function finalizarPedido(){
+  const rua = document.getElementById("rua").value.trim();
+  const numero = document.getElementById("numero").value.trim();
+  const bairro = document.getElementById("bairro").value.trim();
+  const referencia = document.getElementById("referencia").value.trim();
+
+  if(carrinho.length===0){
+    alert("Adicione pelo menos um pedido!");
+    return;
+  }
+  if(!rua||!numero||!bairro||!referencia){
+    alert("Preencha todas as informações do endereço!");
+    return;
+  }
+
+  let texto = "Olá! Quero fazer o seguinte pedido:%0A%0A";
+  carrinho.forEach((p,i)=>{
+    texto += `Pedido ${i+1}%0ATipo: ${p.tipo}%0A${p.tamanho}%0AAcompanhamentos: ${p.acompanhamentos.join(", ") || "Nenhum"}%0ACaldas: ${p.caldas.join(", ") || "Nenhuma"}%0AAdicionais: ${p.adicionais.join(", ") || "Nenhum"}%0APagamento: ${p.pagamento}%0AValor: R$ ${p.preco.toFixed(2)}%0A%0A`;
+  });
+  texto += `📍 Endereço:%0ARua: ${rua}%0ANúmero: ${numero}%0ABairro: ${bairro}%0AReferência: ${referencia}%0A%0A`;
+  texto += `💰 Total Geral: R$ ${totalGeral.toFixed(2)}`;
+
+  window.open("https://wa.me/5582999581015?text=" + texto,"_blank");
+}
+</script>
+
+</body>
+</html>
+
+
+
+
